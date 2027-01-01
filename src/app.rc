@@ -1,0 +1,31 @@
+#include "version.h"
+101 ICON "assets/cmd.ico"
+102 ICON "assets/paused.ico"
+1 24 "src/app.manifest"
+
+1 VERSIONINFO
+ FILEVERSION FILE_VERSION
+ PRODUCTVERSION FILE_VERSION
+ FILEFLAGSMASK 0x3fL
+ FILEFLAGS 0
+ FILEOS 0x40004L
+ FILETYPE 1
+ FILESUBTYPE 0
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904B0"
+        BEGIN
+            VALUE "FileDescription", "Cmd Remap"
+            VALUE "FileVersion", APP_VERSION
+            VALUE "InternalName", "CmdRemap"
+            VALUE "OriginalFilename", "CmdRemap.exe"
+            VALUE "ProductName", "Cmd Remap"
+            VALUE "ProductVersion", APP_VERSION
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="Cmd Remap" Manufacturer="Cmd Remap" Version="$(var.Version)" Language="1033"
+           ProductCode="735107AF-60C2-44B8-9CE3-828D$(var.VersionHex)"
+           UpgradeCode="B58A323B-2713-4B71-8436-7F35B87804A4"
+           Scope="perUser" InstallerVersion="500" Compressed="yes">
+    <SummaryInformation Description="Cmd Remap for Windows (x64)"
+                        Comments="Use Left Alt as Ctrl for Windows shortcuts." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+    <!-- Preserve the shared component across upgrades. Cleanup runs on final removal only. -->
+    <MajorUpgrade Schedule="afterInstallExecute"
+                  DowngradeErrorMessage="A newer version of Cmd Remap is already installed." />
+    <Icon Id="CmdRemap.ico" SourceFile="$(var.IconPath)" />
+    <Property Id="ARPPRODUCTICON" Value="CmdRemap.ico" />
+    <Property Id="ARPNOMODIFY" Value="1" />
+
+    <StandardDirectory Id="ProgramMenuFolder" />
+    <StandardDirectory Id="StartupFolder" />
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="UserPrograms" Name="Programs">
+        <Directory Id="INSTALLFOLDER" Name="Cmd Remap">
+          <Component Id="CmdRemap" Guid="C9A7FC06-82C9-48D7-882C-55ADE56B6420">
+            <File Id="CmdRemapExe" Name="CmdRemap.exe" Source="$(var.ExePath)" />
+            <Shortcut Id="StartMenu" Directory="ProgramMenuFolder" Name="Cmd Remap"
+                      Target="[#CmdRemapExe]" WorkingDirectory="INSTALLFOLDER"
+                      Icon="CmdRemap.ico" Description="Use Left Alt as Ctrl for Windows shortcuts." />
+            <RegistryValue Root="HKCU" Key="Software\CmdRemap" Name="Installed"
+                           Type="integer" Value="1" KeyPath="yes" />
+            <RemoveRegistryKey Root="HKCU" Key="Software\CmdRemap" Action="removeOnUninstall" />
+            <!-- The app creates this optional link only when the user requests it. -->
+            <RemoveFile Id="StartupLink" Directory="StartupFolder" Name="Cmd Remap.lnk" On="uninstall" />
+            <RemoveFolder Id="AppFolder" On="uninstall" />
+            <RemoveFolder Id="ProgramsIfEmpty" Directory="UserPrograms" On="uninstall" />
+          </Component>
+        </Directory>
+      </Directory>
+    </StandardDirectory>
+    <Feature Id="Main" Title="Cmd Remap" Level="1">
+      <ComponentRef Id="CmdRemap" />
+    </Feature>
+  </Package>
+</Wix>

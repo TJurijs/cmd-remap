@@ -1,0 +1,35 @@
+name: Windows
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Fetch and verify the portable compiler
+        shell: pwsh
+        run: |
+          $zip = Join-Path $env:RUNNER_TEMP 'zig.zip'
+          $name = 'zig-x86_64-windows-0.14.1'
+          Invoke-WebRequest "https://ziglang.org/download/0.14.1/$name.zip" -OutFile $zip -MaximumRetryCount 3
+          $expected = '554f5378228923ffd558eac35e21af020c73789d87afeabf4bfd16f2e6feed2c'
+          if ((Get-FileHash $zip -Algorithm SHA256).Hash -ne $expected) { throw 'Compiler checksum mismatch.' }
+          tar.exe -xf $zip -C $env:RUNNER_TEMP
+          if ($LASTEXITCODE) { throw 'Compiler extraction failed.' }
+          Join-Path $env:RUNNER_TEMP $name | Out-File $env:GITHUB_PATH -Encoding utf8 -Append
+      - name: Test, build and validate the MSI
+        shell: pwsh
+        run: ./build.ps1 -Release
+      - name: Check install and uninstall in the disposable runner
+        shell: pwsh
+        run: ./tests/installer.ps1

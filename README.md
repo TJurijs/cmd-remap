@@ -2,17 +2,19 @@
 
 Use the key next to the space bar for familiar shortcuts on Windows. If your keyboard sends **Left Alt** when you press **⌘**, Cmd Remap makes it act as **Ctrl**.
 
-**[Download the Windows x64 installer](https://github.com/TJurijs/cmd-remap/releases/download/v1.0.0/CmdRemap-1.0.0-x64.msi)** · [Portable EXE](https://github.com/TJurijs/cmd-remap/releases/latest/download/CmdRemap.exe) · [Releases and checksums](https://github.com/TJurijs/cmd-remap/releases)
+**[Download the Windows x64 installer](https://github.com/TJurijs/cmd-remap/releases/download/v1.0.1/CmdRemap-1.0.1-x64.msi)** · [Portable EXE](https://github.com/TJurijs/cmd-remap/releases/latest/download/CmdRemap.exe) · [Releases and checksums](https://github.com/TJurijs/cmd-remap/releases)
 
 <img src="assets/all.png" width="320" alt="All keys mode with optional Alt+Tab and Alt+F4 exceptions"> <img src="assets/selected.png" width="320" alt="Selected keys mode with a compact keyboard for picking letters">
 
 ## Get started
 
 1. If PowerToys Keyboard Manager or another remapper already handles Left Alt, turn off the overlapping mappings or pause that remapper.
-2. Install the MSI and open **Cmd Remap** from Start. Alternatively, save the portable EXE somewhere permanent and open it directly. The downloads are unsigned, so Windows may show an unknown publisher warning.
+2. Double-click the MSI. Setup opens the **Cmd Remap** panel after installation. Alternatively, save the portable EXE somewhere permanent and open it directly. The downloads are unsigned, so Windows may show an unknown publisher warning.
 3. Try **⌘+C**, **⌘+V** and **⌘+Z**. **⌘+Tab** sends **Ctrl+Tab**, which switches tabs in most browsers.
 
-Click the **⌘ tray icon** to change settings. If the icon is hidden, open the tray overflow or launch Cmd Remap again. Click outside the panel or press Escape to dismiss it.
+Click the **⌘ tray icon** to change settings. Turn on **Start with Windows** above **Quit** to have the app run quietly at sign-in. Click outside the panel or press Escape to dismiss it.
+
+**No tray icon?** Open **Start → Cmd Remap** to start the app or reopen its panel. Check the hidden icons under **^** by the clock. The original v1.0.0 installer, silent installs and elevated installs require a manual first launch. Quit any running copy before upgrading.
 
 | Setting | What it does |
 | --- | --- |

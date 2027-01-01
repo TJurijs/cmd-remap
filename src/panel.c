@@ -109,7 +109,8 @@ static void artwork(HDC dc, int id, bool pressed) {
               0, 27, 245, 20, DT_LEFT);
         toggle(dc, 16, options.flags & (tab ? KEEP_TAB : KEEP_F4));
     } else if (id == STARTUP) {
-        label(dc, body, text, L"Start with Windows", 0, 0, 245, 50, DT_LEFT);
+        label(dc, bold, text, L"Start with Windows", 0, 3, 245, 22, DT_LEFT);
+        label(dc, small, muted, L"Open quietly in the tray at sign-in", 0, 25, 265, 20, DT_LEFT);
         toggle(dc, 14, startup);
     } else if (id == RESET || id == QUIT) {
         if (id == QUIT) box(dc, track, 0, 0, 88, 34, 0);

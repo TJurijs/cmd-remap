@@ -25,16 +25,65 @@ function Invoke-InstallerTest([string]$Action) {
     }
 }
 
+function Test-InstalledPanel {
+    # Keep keyboard remapping off while exercising the installed binary.
+    $paused = [byte[]]@(8,0,0,0,0,0,0,0)
+    New-ItemProperty -LiteralPath $settings -Name Options -PropertyType Binary -Value $paused | Out-Null
+    Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+public static class PanelTest {
+    [DllImport("user32.dll", CharSet=CharSet.Unicode)]
+    public static extern IntPtr FindWindow(string cls, string name);
+    [DllImport("user32.dll")]
+    public static extern IntPtr GetDlgItem(IntPtr window, int id);
+    [DllImport("user32.dll")]
+    public static extern bool IsWindowVisible(IntPtr hwnd);
+    [DllImport("user32.dll")]
+    public static extern IntPtr SendMessageW(IntPtr hwnd, uint msg, IntPtr wp, IntPtr lp);
+}
+'@
+    $process = Start-Process -FilePath $installed -ArgumentList '-startup' -WindowStyle Hidden -PassThru
+    try {
+        if (!$process.WaitForInputIdle(5000)) { throw 'Application startup timed out.' }
+        for ($i = 0; $i -lt 50; $i++) {
+            $window = [PanelTest]::FindWindow('CmdRemap.Tray.1', 'Cmd Remap')
+            if ($window -ne [IntPtr]::Zero) { break }
+            Start-Sleep -Milliseconds 100
+        }
+        if ($window -eq [IntPtr]::Zero -or [PanelTest]::IsWindowVisible($window)) { throw 'Sign-in should start quietly.' }
+        # A manual launch while running must reopen the existing panel.
+        $second = Start-Process -FilePath $installed -WindowStyle Hidden -PassThru
+        if (!$second.WaitForExit(5000) -or $second.ExitCode) { throw 'Second instance failed.' }
+        for ($i = 0; $i -lt 50; $i++) {
+            $switch = [PanelTest]::GetDlgItem($window, 16)
+            if ($switch -ne [IntPtr]::Zero) { break }
+            Start-Sleep -Milliseconds 100
+        }
+        if ($switch -eq [IntPtr]::Zero) { throw 'Start with Windows switch is missing.' }
+        foreach ($enable in @($true, $false, $true)) {
+            [void][PanelTest]::SendMessageW($switch, 0x00F5, 0, 0) # BM_CLICK
+            if ((Test-Path -LiteralPath $startup) -ne $enable) { throw 'Startup switch failed.' }
+        }
+        $link = $shell.CreateShortcut($startup)
+        if ($link.TargetPath -ne $installed -or $link.Arguments -ne '-startup') {
+            throw 'Startup shortcut must open the installed copy quietly.'
+        }
+    } finally {
+        if ($window -and !$process.HasExited) { [void][PanelTest]::SendMessageW($window, 0x0010, 0, 0) }
+        if (!$process.WaitForExit(5000)) { throw 'Cmd Remap did not exit.' }
+    }
+}
+
 Invoke-InstallerTest 'i'
 try {
+    if (Get-Process -Name CmdRemap -ErrorAction SilentlyContinue) { throw 'Silent install launched the app.' }
     if ((Get-FileHash $installed).Hash -ne (Get-FileHash $exe.FullName).Hash) { throw 'EXE hash mismatch.' }
     if (!(Test-Path -LiteralPath $start)) { throw 'Missing Start menu shortcut.' }
     if (Test-Path -LiteralPath $startup) { throw 'Automatic startup must be opt-in.' }
     $shell = New-Object -ComObject WScript.Shell
     if ($shell.CreateShortcut($start).TargetPath -ne $installed) { throw 'Wrong shortcut target.' }
-    # Exercise removal of optional user data without launching a live keyboard hook.
-    Copy-Item -LiteralPath $start -Destination $startup
-    New-ItemProperty -LiteralPath $settings -Name Options -PropertyType Binary -Value ([byte[]]::new(8)) | Out-Null
+    Test-InstalledPanel
 } finally {
     Invoke-InstallerTest 'x'
 }

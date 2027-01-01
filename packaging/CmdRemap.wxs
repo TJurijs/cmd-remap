@@ -14,6 +14,15 @@
     <Property Id="ARPPRODUCTICON" Value="CmdRemap.ico" />
     <Property Id="ARPNOMODIFY" Value="1" />
 
+    <!-- A normal double-click opens the panel after the install commits. Keep
+         the launch in the interactive client, outside the installer service. -->
+    <CustomAction Id="OpenCmdRemap" FileRef="CmdRemapExe" ExeCommand=""
+                  Execute="immediate" Impersonate="yes" Return="asyncNoWait" />
+    <InstallUISequence>
+      <Custom Action="OpenCmdRemap" After="ExecuteAction"
+              Condition="UILevel = 5 AND NOT Installed AND NOT REMOVE AND NOT REINSTALL AND NOT PATCH AND NOT MsiRunningElevated" />
+    </InstallUISequence>
+
     <StandardDirectory Id="ProgramMenuFolder" />
     <StandardDirectory Id="StartupFolder" />
     <StandardDirectory Id="LocalAppDataFolder">

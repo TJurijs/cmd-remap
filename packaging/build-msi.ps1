@@ -4,7 +4,7 @@ param(
     [Parameter(Mandatory)][string]$ExePath,
     [Parameter(Mandatory)][string]$OutputPath,
     [ValidatePattern('^[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,5}$')]
-    [string]$Version = '1.0.0',
+    [string]$Version = '1.0.1',
     [string]$WixArchive
 )
 
